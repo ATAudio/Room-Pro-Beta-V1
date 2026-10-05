@@ -1,0 +1,68 @@
+# Builds Room Pro on a Mac every time you push to GitHub.
+# When it finishes, download them from the Artifacts section of the run:
+#   Room-Pro-v1
+# The download contains a zip. The zip keeps the plugins' file permissions,
+# so after unzipping they only need the quarantine step in READ ME FIRST.
+
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 90
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4 --target RoomPro_All EngineTest
+
+      - name: Test the DSP engine
+        run: ./build/EngineTest
+
+      - name: Package
+        run: |
+          set -e
+          for EDITION in Pro; do
+            SRC="build/Room${EDITION}_artefacts/Release"
+            OUT="package/Room ${EDITION}"
+            mkdir -p "$OUT"
+            cp -R "$SRC/AU/Room ${EDITION}.component" "$OUT/"
+            cp -R "$SRC/VST3/Room ${EDITION}.vst3" "$OUT/"
+            cp -R "$SRC/Standalone/Room ${EDITION}.app" "$OUT/"
+
+            # Sign for local use (ad hoc) so Macs will load it. Not a
+            # replacement for proper Developer ID signing and notarisation.
+            for BUNDLE in "$OUT/Room ${EDITION}.component" "$OUT/Room ${EDITION}.vst3" "$OUT/Room ${EDITION}.app"; do
+              codesign --force --deep -s - "$BUNDLE"
+            done
+
+            cp "Packaging/READ ME FIRST.txt" "$OUT/"
+            cp CREDITS.md "$OUT/"
+            if [ -f Resources/Fonts/OFL.txt ]; then cp Resources/Fonts/OFL.txt "$OUT/Font licence (OFL).txt"; fi
+
+            # ditto keeps file permissions, which a plain artifact upload loses.
+            (cd package && ditto -c -k --keepParent "Room ${EDITION}" "Room-${EDITION}.zip")
+          done
+
+      - name: Upload Room Pro
+        uses: actions/upload-artifact@v4
+        with:
+          name: Room-Pro-v1
+          path: package/Room-Pro.zip
+
+      - name: Validate the Audio Unit (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "package/Room Pro/Room Pro.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 2
+          auval -v aufx RmPr AmbA
