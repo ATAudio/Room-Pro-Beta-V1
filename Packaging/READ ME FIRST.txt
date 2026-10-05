@@ -1,0 +1,77 @@
+ROOM LITE v2 / ROOM PRO v1 (beta)
+Amberleg Technology Audio
+
+Play any sound through a room, then through the room again, up to 15 times
+(Lite) or 40 times (Pro). Each pass brings out the room's own resonances
+until only they are left.
+
+Requires macOS 10.13 (High Sierra) or later, on an Intel or Apple Silicon Mac.
+
+
+INSTALL
+
+1. Copy "Room Lite.component" (or "Room Pro.component") into:
+   ~/Library/Audio/Plug-Ins/Components
+
+   For VST3 hosts, copy the .vst3 into:
+   ~/Library/Audio/Plug-Ins/VST3
+
+   (~/Library is the Library inside your home folder. It's hidden: in the
+   Finder choose Go > Go to Folder and paste the path.)
+
+2. This beta isn't signed by Apple yet, so macOS will block it. Open Terminal and run:
+
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Room Lite.component"
+
+   (use "Room Pro.component" for Pro, and the .vst3 path if you use VST3)
+
+3. Then run this, so Logic and GarageBand notice the new plugin:
+
+   killall -9 AudioComponentRegistrar
+
+4. In GarageBand or Logic, add it as an audio effect:
+   Audio Units > Amberleg Technology Audio > Room Lite (or Room Pro)
+
+
+ROOMS
+
+The plugin reads rooms from this folder (it makes the folder the first time it runs):
+
+   ~/Library/Application Support/Amberleg Technology Audio/Room/Rooms
+
+Put impulse response files in it (WAV, AIFF or FLAC). They are used in name
+order, so number them to set the order: "1 Typing Room.wav", "2 Stairway.wav".
+The number is hidden in the plugin. Click "Rescan" after adding files.
+
+Empty slots use modelled rooms, so the plugin always makes a sound.
+Lite has 5 room slots, Pro has 12.
+
+
+CONTROLS
+
+On/off     The switch with the red lamp. Off lets the room ring out naturally
+           while your sound carries on untouched. Your DAW's bypass does the same.
+Preset     Starting points, from a subtle room to the full journey.
+Room       Turn the black switch, click the room name for a list, or use the arrows.
+Passes     How many times the sound goes through the room. In-between values
+           blend the two nearest passes, so you can automate it smoothly.
+Speaker    How much of a small speaker and microphone is added on every pass.
+           More speaker = darker, more midrange, closer to the 1969 recording.
+Low cut    Removes low end from the room (not from your dry sound).
+High cut   Removes top end from the room.
+Ducking    Turns the room down while you play and lets it bloom in the gaps.
+Mix        Dry and room balance.
+Output     Level.
+
+Pro only:
+Depth      How strongly each pass imprints the room. Lower = slower journey.
+Length     Longest tail a pass can have.
+Focus      How quickly the room narrows into pure tones. Higher = sooner, sharper.
+Damping    Each pass loses a little top end, like air in a real room.
+Tilt       Brighter or darker room, pivoting around 1 kHz.
+Pre-delay  A gap before the room starts.
+Width      0% mono, 100% as recorded, 200% extra wide.
+
+Changing Speaker (or Depth, Length, Focus or Damping in Pro) rebuilds the
+passes in the background. You keep hearing the old ones until the new ones
+have caught up, then it switches over.
